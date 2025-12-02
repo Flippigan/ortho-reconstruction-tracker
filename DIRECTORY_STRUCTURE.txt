@@ -1,0 +1,426 @@
+/workspace/
+│
+├── .claude/
+│   └── CLAUDE.md                                    # Project requirements and guidelines
+│
+├── .devcontainer/
+│   └── [existing development container config]
+│
+├── src/
+│   │
+│   ├── models/
+│   │   │
+│   │   ├── abstract/
+│   │   │   ├── ImagePackage.ts                      # Abstract base class for image packages
+│   │   │   │   └── Provides: calculateCost(), getPackageDetails(), toJSON()
+│   │   │   └── OutputProduct.ts                     # Abstract base class for output products
+│   │   │       └── Provides: getProductInfo(), toJSON()
+│   │   │
+│   │   ├── packages/
+│   │   │   ├── ThermalImagePackage.ts               # Thermal imaging (extends ImagePackage)
+│   │   │   │   └── Cost: $2.50/image, temperature range, resolution
+│   │   │   └── NonThermalImagePackage.ts            # RGB imaging (extends ImagePackage)
+│   │   │       └── Cost: $1.25/image, resolution, color depth
+│   │   │
+│   │   ├── outputs/
+│   │   │   ├── Orthomosaic.ts                       # Orthomosaic output (extends OutputProduct)
+│   │   │   │   └── Stitched aerial imagery, GeoTIFF format
+│   │   │   ├── PointCloud.ts                        # Point cloud output (extends OutputProduct)
+│   │   │   │   └── 3D point data, LAS/LAZ format
+│   │   │   └── Mesh3D.ts                            # 3D Mesh output (extends OutputProduct)
+│   │   │       └── 3D mesh surface, OBJ/COLLADA format
+│   │   │
+│   │   ├── SurveyMission.ts                         # Individual survey mission entity
+│   │   │   ├── Properties: id, frequency, squareFeet, timeToComplete, packages, outputs
+│   │   │   ├── Methods: addPackage, getTotalMissionCost, getAnnualizedImageCount
+│   │   │   └── Relationships: owns ImagePackage[], owns OutputProduct[]
+│   │   │
+│   │   └── DroneProgram.ts                          # Main application controller
+│   │       ├── Properties: annualImageAllotment (150K), missions[], costPerImage settings
+│   │       ├── Methods: addMission, getRemainingImages, getAggregates, needsNewImagePacks
+│   │       └── Relationships: owns SurveyMission[]
+│   │
+│   ├── services/
+│   │   │
+│   │   ├── StorageService.ts                        # localStorage persistence layer
+│   │   │   ├── saveDroneProgram(program): void
+│   │   │   ├── loadDroneProgram(): DroneProgram | null
+│   │   │   ├── clearAll(): void
+│   │   │   ├── exportAsJSON(program): string
+│   │   │   └── importFromJSON(jsonString): DroneProgram | null
+│   │   │
+│   │   ├── CostCalculationService.ts                # Business logic for calculations
+│   │   │   ├── calculateMissionCost(mission): number
+│   │   │   ├── calculateAnnualizedValues(mission): AggregateData
+│   │   │   ├── calculateAggregates(missions): AggregateData
+│   │   │   ├── getRemainingImages(missions): number
+│   │   │   └── Static methods for all calculations
+│   │   │
+│   │   └── ValidationService.ts                     # Input validation and error handling
+│   │       ├── validateMissionInput(input): ValidationResult
+│   │       ├── validatePackageInput(input): ValidationResult
+│   │       ├── validateAllotmentSufficiency(missions): boolean
+│   │       └── getValidationErrors(): string[]
+│   │
+│   ├── types/
+│   │   │
+│   │   ├── enums.ts                                 # Enumeration definitions
+│   │   │   ├── enum FrequencyEnum { DAILY, WEEKLY, MONTHLY }
+│   │   │   ├── enum OutputTypeEnum { ORTHOMOSAIC, POINT_CLOUD, MESH_3D }
+│   │   │   └── enum ImagePackageTypeEnum { THERMAL, NON_THERMAL }
+│   │   │
+│   │   └── interfaces.ts                            # TypeScript interface definitions
+│   │       ├── interface IMission { ... }
+│   │       ├── interface IAggregateData { ... }
+│   │       ├── interface IValidationResult { ... }
+│   │       └── [other domain interfaces]
+│   │
+│   ├── ui/
+│   │   │
+│   │   ├── components/
+│   │   │   │
+│   │   │   ├── forms/
+│   │   │   │   ├── MissionForm.ts                   # Mission input form UI
+│   │   │   │   │   └── Collects: frequency, squareFeet, timeToComplete, packages, outputs
+│   │   │   │   └── MissionFormValidator.ts          # Client-side form validation
+│   │   │   │       └── Real-time validation feedback
+│   │   │   │
+│   │   │   ├── dashboard/
+│   │   │   │   ├── Dashboard.ts                     # Main dashboard page container
+│   │   │   │   │   ├── Loads missions and aggregates
+│   │   │   │   │   └── Manages page tabs/sections
+│   │   │   │   ├── AggregateDisplay.ts              # Yearly aggregates display component
+│   │   │   │   │   ├── Total annual cost
+│   │   │   │   │   ├── Total flight time
+│   │   │   │   │   └── Image usage summary
+│   │   │   │   ├── MissionHistory.ts                # Mission list with filtering/sorting
+│   │   │   │   │   ├── Sortable by date/cost/frequency
+│   │   │   │   │   ├── Filter by output type
+│   │   │   │   │   └── Edit/delete actions
+│   │   │   │   └── CapacityGauge.ts                 # Visual remaining capacity indicator
+│   │   │   │       ├── Progress bar/circle
+│   │   │   │       ├── Remaining images vs allotment
+│   │   │   │       └── Warning states
+│   │   │   │
+│   │   │   ├── mission/
+│   │   │   │   ├── MissionDetail.ts                 # Full mission details view
+│   │   │   │   │   ├── Displays all mission parameters
+│   │   │   │   │   ├── Cost breakdown by package
+│   │   │   │   │   └── Edit/delete buttons
+│   │   │   │   └── MissionSummary.ts                # Compact mission summary card
+│   │   │   │       ├── Quick mission overview
+│   │   │   │       └── Key metrics display
+│   │   │   │
+│   │   │   └── common/
+│   │   │       ├── Navigation.ts                    # Top navigation bar/menu
+│   │   │       │   ├── Logo/branding
+│   │   │       │   ├── Main navigation links
+│   │   │       │   └── User menu (export/import/settings)
+│   │   │       ├── Modal.ts                         # Generic modal dialog component
+│   │   │       │   └── Used for forms, confirmation, details
+│   │   │       └── ConfirmDialog.ts                 # Confirmation dialog for delete actions
+│   │   │           └── "Are you sure?" style dialogs
+│   │   │
+│   │   ├── App.ts                                   # Main application component
+│   │   │   ├── Initializes router and data
+│   │   │   ├── Loads DroneProgram from storage
+│   │   │   └── Sets up event listeners
+│   │   │
+│   │   ├── Router.ts                                # Client-side routing logic
+│   │   │   ├── Route definitions
+│   │   │   ├── Navigation state management
+│   │   │   └── Page transitions
+│   │   │
+│   │   ├── PageManager.ts                           # Page lifecycle management
+│   │   │   ├── Show/hide pages
+│   │   │   ├── Initialize page components
+│   │   │   └── Cleanup resources
+│   │   │
+│   │   └── index.ts                                 # UI entry point
+│   │       └── Exports all UI components
+│   │
+│   ├── styles/
+│   │   │
+│   │   ├── base.css                                 # Base styling and resets
+│   │   │   ├── CSS resets (box-sizing, margins, etc)
+│   │   │   ├── Typography (fonts, sizes, weights)
+│   │   │   ├── Color palette
+│   │   │   └── Base spacing scale
+│   │   │
+│   │   ├── variables.css                            # CSS custom properties (design tokens)
+│   │   │   ├── --color-primary, --color-success, etc
+│   │   │   ├── --spacing-unit (0.5rem increments)
+│   │   │   ├── --font-sizes
+│   │   │   ├── --breakpoint-tablet (768px)
+│   │   │   └── --breakpoint-desktop (1024px)
+│   │   │
+│   │   ├── components.css                           # Component-specific styles
+│   │   │   ├── .form-group, .form-control
+│   │   │   ├── .card, .card__header, .card__body
+│   │   │   ├── .button, .button--primary, .button--danger
+│   │   │   ├── .table, .table__row, .table__cell
+│   │   │   ├── .modal, .modal__overlay, .modal__content
+│   │   │   └── .badge, .alert, .toast
+│   │   │
+│   │   ├── responsive.css                          # Responsive design breakpoints
+│   │   │   ├── Mobile-first base styles
+│   │   │   ├── @media (min-width: 768px) [Tablet]
+│   │   │   │   └── 2-column layouts, adjusted spacing
+│   │   │   └── @media (min-width: 1024px) [Desktop]
+│   │   │       └── 3+ column layouts, full dashboard grid
+│   │   │
+│   │   └── theme.css                               # Theme customization
+│   │       ├── Light mode (default)
+│   │       ├── Dark mode (optional)
+│   │       └── High contrast mode support
+│   │
+│   ├── utils/
+│   │   │
+│   │   ├── DateUtils.ts                             # Date manipulation and formatting
+│   │   │   ├── formatDate(date): string
+│   │   │   ├── generateUUID(): string
+│   │   │   └── getFrequencyLabel(frequency): string
+│   │   │
+│   │   ├── FormatUtils.ts                           # Currency, number, and time formatting
+│   │   │   ├── formatCurrency(amount): string
+│   │   │   ├── formatNumber(num, decimals): string
+│   │   │   ├── formatFlightTime(hours): string
+│   │   │   └── formatFileSize(bytes): string
+│   │   │
+│   │   ├── DOMUtils.ts                              # DOM manipulation helpers
+│   │   │   ├── getElementById(id): HTMLElement
+│   │   │   ├── addEventListener(element, event, handler): void
+│   │   │   ├── createElement(tag, classes): HTMLElement
+│   │   │   └── setInnerHTML(element, html): void
+│   │   │
+│   │   └── StorageUtils.ts                          # localStorage wrapper utilities
+│   │       ├── setItem(key, value): void
+│   │       ├── getItem(key): string | null
+│   │       └── removeItem(key): void
+│   │
+│   ├── index.ts                                     # Application entry point
+│   │   └── Imports and initializes App
+│   │
+│   └── main.css                                     # Global stylesheet import
+│       └── @import url('./styles/...')
+│
+├── public/
+│   │
+│   ├── index.html                                   # Main HTML entry point
+│   │   ├── <meta> tags for PWA
+│   │   ├── <link> manifest.json
+│   │   └── <div id="root"> for app mounting
+│   │
+│   ├── manifest.json                                # PWA application manifest
+│   │   ├── App name, description, icons
+│   │   ├── Display modes (standalone)
+│   │   ├── Shortcuts (New Mission, Dashboard)
+│   │   └── Screenshots for app install
+│   │
+│   └── assets/
+│       ├── icons/
+│       │   ├── favicon.ico
+│       │   ├── icon-192.png
+│       │   ├── icon-512.png
+│       │   ├── maskable-icon.png
+│       │   ├── new-mission.png
+│       │   └── dashboard.png
+│       │
+│       └── images/
+│           ├── logo.svg
+│           ├── screenshot-mobile.png
+│           ├── screenshot-tablet.png
+│           └── [other illustrations]
+│
+├── tests/
+│   │
+│   ├── unit/
+│   │   │
+│   │   ├── models/
+│   │   │   ├── DroneProgram.test.ts                 # DroneProgram class tests
+│   │   │   │   ├── Test: addMission
+│   │   │   │   ├── Test: getRemainingImages
+│   │   │   │   ├── Test: needsNewImagePacks
+│   │   │   │   └── Test: aggregate calculations
+│   │   │   ├── SurveyMission.test.ts                # SurveyMission class tests
+│   │   │   │   ├── Test: addPackage, addOutput
+│   │   │   │   ├── Test: getTotalMissionCost
+│   │   │   │   ├── Test: frequency multipliers
+│   │   │   │   └── Test: serialization
+│   │   │   ├── ThermalImagePackage.test.ts          # ThermalImagePackage tests
+│   │   │   │   ├── Test: calculateCost (thermal pricing)
+│   │   │   │   └── Test: getPackageDetails
+│   │   │   ├── NonThermalImagePackage.test.ts       # NonThermalImagePackage tests
+│   │   │   │   ├── Test: calculateCost (RGB pricing)
+│   │   │   │   └── Test: getPackageDetails
+│   │   │   └── OutputProducts.test.ts               # Output product tests
+│   │   │       ├── Test: Orthomosaic info
+│   │   │       ├── Test: PointCloud info
+│   │   │       └── Test: Mesh3D info
+│   │   │
+│   │   └── services/
+│   │       ├── StorageService.test.ts               # StorageService tests
+│   │       │   ├── Test: saveDroneProgram
+│   │       │   ├── Test: loadDroneProgram
+│   │       │   ├── Test: export/import
+│   │       │   └── Test: error handling
+│   │       ├── CostCalculationService.test.ts       # CostCalculationService tests
+│   │       │   ├── Test: mission cost calculation
+│   │       │   ├── Test: annualized calculations
+│   │       │   ├── Test: aggregate calculations
+│   │       │   └── Test: remaining images
+│   │       └── ValidationService.test.ts            # ValidationService tests
+│   │           ├── Test: mission input validation
+│   │           ├── Test: package input validation
+│   │           ├── Test: allotment sufficiency
+│   │           └── Test: error messages
+│   │
+│   ├── integration/
+│   │   ├── MissionWorkflow.test.ts                  # Full mission creation workflow
+│   │   │   ├── Test: Create → Validate → Save → Load cycle
+│   │   │   ├── Test: Multiple missions scenario
+│   │   │   └── Test: Image allotment exceeded scenario
+│   │   │
+│   │   └── DashboardIntegration.test.ts             # Dashboard functionality tests
+│   │       ├── Test: Data loading and display
+│   │       ├── Test: Aggregate updates
+│   │       ├── Test: Mission filtering
+│   │       └── Test: Edit/delete operations
+│   │
+│   └── setup.ts                                     # Jest test setup and helpers
+│       ├── Global test utilities
+│       ├── Mock DOM implementations
+│       └── Test data factories
+│
+├── build/                                           # Compiled output (generated)
+│   └── [TypeScript compilation artifacts]
+│
+├── dist/                                            # Distribution build (generated)
+│   ├── index.html
+│   ├── js/
+│   │   ├── main.[contenthash].js
+│   │   └── vendors.[contenthash].js
+│   └── manifest.json
+│
+├── node_modules/                                    # Dependencies (generated)
+│   └── [npm packages]
+│
+├── .gitignore                                       # Git ignore rules
+│
+├── .eslintrc.json                                   # ESLint configuration
+├── .prettierrc.json                                 # Prettier code formatting
+├── .prettierignore                                  # Prettier ignore rules
+│
+├── package.json                                     # Project metadata and dependencies
+├── package-lock.json                                # Dependency lock file (generated)
+│
+├── tsconfig.json                                    # TypeScript compiler options
+├── tests/tsconfig.json                              # TypeScript config for tests
+│
+├── webpack.config.js                                # Webpack bundler configuration
+├── jest.config.js                                   # Jest test runner configuration
+│
+├── README.md                                        # Project documentation and quick start
+├── ARCHITECTURE.md                                  # Detailed architecture documentation
+├── FILE_STRUCTURE.md                                # File structure guide (this file enhanced)
+├── CLASS_STRUCTURE_EXAMPLES.md                      # Class implementation templates
+└── CONFIGURATION_GUIDE.md                           # Configuration file specifications
+
+═════════════════════════════════════════════════════════════════════════════════
+
+KEY STATISTICS:
+
+Total TypeScript Files: 28
+├── Models: 9 (ImagePackage + subclasses, OutputProduct + subclasses, SurveyMission, DroneProgram)
+├── Services: 3 (StorageService, CostCalculationService, ValidationService)
+├── UI Components: 12 (Dashboard, Forms, Mission components, Common UI)
+├── Types: 2 (enums, interfaces)
+├── Utils: 4 (DateUtils, FormatUtils, DOMUtils, StorageUtils)
+└── Root: 1 (App.ts entry point)
+
+Total CSS Files: 5
+├── base.css (foundation)
+├── variables.css (design tokens)
+├── components.css (component styles)
+├── responsive.css (breakpoints)
+└── theme.css (customization)
+
+Configuration Files: 10
+├── TypeScript: tsconfig.json
+├── Build: webpack.config.js, jest.config.js
+├── Code Quality: .eslintrc.json, .prettierrc.json
+├── Package Management: package.json
+├── HTML: index.html, manifest.json
+├── Version Control: .gitignore
+└── Documentation: README.md, ARCHITECTURE.md, etc.
+
+Test Files: 9+
+├── Unit: 6 (models + services)
+├── Integration: 2 (workflows)
+└── Setup: 1 (test configuration)
+
+═════════════════════════════════════════════════════════════════════════════════
+
+KEY DESIGN PATTERNS:
+
+1. LAYERED ARCHITECTURE
+   ├── Domain Models (business logic)
+   ├── Services (operations and state)
+   ├── UI Components (presentation)
+   └── Utils (cross-cutting concerns)
+
+2. OOP PRINCIPLES (APIE)
+   ├── Abstraction (ImagePackage, OutputProduct abstract classes)
+   ├── Polymorphism (ThermalImagePackage vs NonThermalImagePackage)
+   ├── Inheritance (extends for specialized behavior)
+   └── Encapsulation (private properties, public getters)
+
+3. SEPARATION OF CONCERNS
+   ├── Models: Domain logic only (no UI, no persistence)
+   ├── Services: Business operations (calculations, storage)
+   ├── UI: Only handles presentation and user interaction
+   └── Types: TypeScript contracts only
+
+4. DEPENDENCY INJECTION
+   ├── Components receive dependencies through constructors
+   ├── Services passed to models when needed
+   └── Loose coupling between layers
+
+5. MVC-LIKE PATTERN
+   ├── Models: SurveyMission, DroneProgram (M)
+   ├── Views: Dashboard, MissionForm, Components (V)
+   ├── Controller: DroneProgram managing application state (C)
+   └── Services: Bridging M and V
+
+═════════════════════════════════════════════════════════════════════════════════
+
+PERSISTENCE FLOW:
+
+User Input → Validation → Model Creation → Service Calculation → Storage
+    ↓           ↓              ↓                  ↓                  ↓
+MissionForm  ValidationService  SurveyMission  CostCalculationService  localStorage
+                                  +              +
+                            ImagePackage    DroneProgram
+                            OutputProduct
+
+Recovery Flow:
+
+localStorage → Deserialization → Model Reconstruction → Service Load → UI Display
+    ↓               ↓                    ↓                  ↓             ↓
+JSON Data    StorageService        DroneProgram        Dashboard      Rendered
+
+═════════════════════════════════════════════════════════════════════════════════
+
+RESPONSIVE DESIGN BREAKPOINTS:
+
+Mobile        │   Tablet       │   Desktop
+< 768px       │ 768-1024px     │  > 1024px
+──────────────┼────────────────┼───────────────
+1 column      │ 2 columns      │  3+ columns
+Stack cards   │ Side-by-side   │  Full grid layout
+Large touch   │ Balanced       │  Compact components
+targets       │ spacing        │
+Full width    │ Optimized      │  Multi-panel view
+inputs        │ readability    │
+
+═════════════════════════════════════════════════════════════════════════════════
